@@ -1260,7 +1260,7 @@ if [ -d "$BACKUP" ]
 then
     install_if_not rsync
     mkdir -p "$BACKUP"-OLD/"$(date +%Y-%m-%d-%H%M%S)"
-    rsync -Aaxz "$BACKUP"/* "$BACKUP"-OLD/"$(date +%Y-%m-%d-%H%M%S)"
+    check_command rsync -Aaxz "$BACKUP"/ "$BACKUP"-OLD/"$(date +%Y-%m-%d-%H%M%S)"
     rm -rf "$BACKUP"-OLD/"$(date --date='1 year ago' +%Y)"*
     rm -rf "$BACKUP"
     mkdir -p "$BACKUP"
@@ -1285,21 +1285,9 @@ fi
 # Backup data
 for folders in config apps
 do
-    if [[ "$(rsync -Aaxz "$NCPATH"/$folders "$BACKUP")" -eq 0 ]]
-    then
-        BACKUP_OK=1
-    else
-        unset BACKUP_OK
-    fi
+    check_command rsync -Aaxz "$NCPATH"/$folders "$BACKUP"
 done
-
-if [ -z "$BACKUP_OK" ]
-then
-    msg_box "Backup was not OK. Please check $BACKUP and see if the folders are backed up properly"
-    exit 1
-else
-    print_text_in_color "$IGreen" "Backup OK!"
-fi
+print_text_in_color "$IGreen" "Backup OK!"
 
 # Download and validate Nextcloud package
 check_command download_verify_nextcloud_stable
